@@ -1,0 +1,22 @@
+# Node
+node_modules/
+
+# Expo
+.expo/
+.expo-shared/
+dist/
+web-build/
+
+# iOS / Android
+ios/build/
+android/app/build/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Backend
+backend/node_modules/
+backend/dist/
+backend/.env
