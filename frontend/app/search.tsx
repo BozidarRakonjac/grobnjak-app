@@ -1,20 +1,25 @@
 import React, { useState } from 'react';
-import { 
-  View, Text, TextInput, TouchableOpacity, StyleSheet, Image, 
-  KeyboardAvoidingView, Platform, TouchableWithoutFeedback, Keyboard, ScrollView 
+import {
+  View, Text, TextInput, TouchableOpacity, StyleSheet, Image,
+  KeyboardAvoidingView, Platform, TouchableWithoutFeedback, Keyboard, ScrollView
 } from 'react-native';
 import { router } from 'expo-router';
 import { api } from '../services/api';
+import axios, {AxiosError} from 'axios';
 
 export default function Search() {
   const [cemetery, setCemetery] = useState('');
   const [graveId, setGraveId] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
   const handleSearch = async () => {
     try {
       const res = await api.get('/search', {
         params: { graveId, cemetery }
       });
+
+      setErrorMsg('');
+
       console.log('Response:', res.data);
 
       router.push({
@@ -22,19 +27,23 @@ export default function Search() {
         params: { data: JSON.stringify(res.data) }
       });
 
-    } catch (error) {
-      console.log('Axios error:', error);
+    } catch (error: unknown) {
+    if (axios.isAxiosError(error)) {
+      const message = error.response?.data?.error || 'Greška sa servera';
+      setErrorMsg(message);
+    } else {
+      setErrorMsg('Neočekivana greška');
     }
   };
-
+  }
   return (
     <KeyboardAvoidingView
       style={{ flex: 1 }}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <ScrollView 
-          contentContainerStyle={styles.container} 
+        <ScrollView
+          contentContainerStyle={styles.container}
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.image}>
@@ -59,6 +68,11 @@ export default function Search() {
             value={graveId}
             onChangeText={setGraveId}
           />
+          {errorMsg && (
+            <Text style={{ color: 'red', marginTop: 10 }}>
+              {errorMsg}
+            </Text>
+          )}
 
           <TouchableOpacity style={styles.button} onPress={handleSearch}>
             <Text style={styles.buttonText}>Pretraži</Text>

@@ -14,7 +14,16 @@ app.get('/search', (req, res) => {
     return matchId && matchCemetery;
   });
 
-  const center = cemetery ? cemeteries[cemetery.toLowerCase()] : null;
+  // Fix: find the cemetery key case-insensitively
+  const cemeteryKey = cemetery
+    ? Object.keys(cemeteries).find(k => k.toLowerCase() === cemetery.toLowerCase())
+    : null;
+
+    if (cemetery && !cemeteryKey) {
+    return res.status(400).json({ error: 'Unesite ispravan naziv groblja' });
+    }
+
+  const center = cemeteryKey ? cemeteries[cemeteryKey] : null;
 
   res.json({ graves: filtered, center });
 });

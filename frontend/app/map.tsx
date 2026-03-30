@@ -19,15 +19,12 @@ export default function MapScreen() {
 
   const dataString = Array.isArray(dataParam) ? dataParam[0] : dataParam;
 
-  // Parsiramo JSON i pravimo fallback
   const searchResult: SearchResult = dataString
     ? JSON.parse(dataString as string) || { graves: [], center: null }
     : { graves: [], center: null };
 
-  // Sad je ovo definitivno niz
   const gravesData = searchResult.graves ?? [];
 
-  // Centar groblja
   const initialRegion = searchResult.center
     ? { ...searchResult.center, latitudeDelta: 0.01, longitudeDelta: 0.01 }
     : { latitude: 45.2671, longitude: 19.8335, latitudeDelta: 0.05, longitudeDelta: 0.05 };
